@@ -1,0 +1,400 @@
+================================================================================
+DICIONÁRIO DO DATAFRAME df_ml - PROJETO UFC
+================================================================================
+
+Data de Criação: 15/04/2026
+Descrição: Explicação detalhada de todas as variáveis (colunas) do dataframe df_ml
+           utilizado no modelo de predição de lutas do UFC.
+
+================================================================================
+ESTRUTURA GERAL
+================================================================================
+
+O dataframe df_ml é a base de dados consolidada que combina:
+1. Informações das LUTAS (df_fights)
+2. Perfil do LUTADOR 1 (Fighter_1)
+3. Perfil do LUTADOR 2 (Fighter_2)
+4. FEATURES DIFERENCIAIS (diferenças entre os lutadores)
+5. VARIÁVEL ALVO (Target_F1_Win - quem venceu?)
+
+Total esperado de linhas: ~4.500+ lutas do UFC
+Total esperado de colunas: ~60+ (dependendo do peso das colunas one-hot encoded)
+
+================================================================================
+1. COLUNAS DE IDENTIFICAÇÃO DA LUTA
+================================================================================
+
+[Fight_URL]
+  - Tipo: String
+  - Descrição: URL ou código único da luta no banco de dados
+  - Uso: Identificação e rastreamento da luta
+  - Exemplo: "https://www.ufc.com/fight/12345"
+
+[Fighter_1]
+  - Tipo: String
+  - Descrição: Nome do primeiro lutador
+  - Uso: Identificar o lutador 1 na base de dados
+  - Exemplo: "Jiri Prochazka"
+
+[Fighter_2]
+  - Tipo: String
+  - Descrição: Nome do segundo lutador
+  - Uso: Identificar o lutador 2 na base de dados
+  - Exemplo: "Carlos Ulberg"
+
+[Winner]
+  - Tipo: String
+  - Descrição: Nome do lutador vencedor
+  - Uso: Determinar o resultado da luta (já processado em Target_F1_Win)
+  - Exemplo: "Jiri Prochazka"
+
+[Weight_Class]
+  - Tipo: String (categórica, depois convertida em dummies)
+  - Descrição: Categoria de peso da luta (Lightweight, Middleweight, Heavyweight, etc.)
+  - Categorias possíveis: Light Heavyweight, Middleweight, Lightweight, Heavyweight, Welterweight, Bantamweight, Featherweight, Women's Bantamweight, Flyweight, Women's Featherweight, etc.
+  - Uso: Contexto da luta (mesma categoria de peso para ambos lutadores)
+  - Exemplo: "Light Heavyweight"
+
+[Event_Date]
+  - Tipo: Data
+  - Descrição: Data em que a luta aconteceu
+  - Formato: YYYY-MM-DD
+  - Uso: Contexto temporal
+  - Exemplo: "2023-11-11"
+
+[Time_Format]
+  - Tipo: String
+  - Descrição: Formato de tempo da luta (3 rounds ou 5 rounds)
+  - Valores: "3 Rounds" ou "5 Rounds"
+  - Uso: Identificar se é luta de campeonato (5) ou não (3)
+
+[Method]
+  - Tipo: String
+  - Descrição: Método de encerramento da luta
+  - Valores possíveis: "KO/TKO", "Submission", "Decision", etc.
+  - Uso: Contexto do tipo de vitória
+
+[End_Round]
+  - Tipo: Inteiro
+  - Descrição: Round em que a luta terminou
+  - Valores: 1, 2, 3, 4 ou 5
+  - Uso: Contexto (luta rápida vs. ida para o final)
+
+[End_Time]
+  - Tipo: String
+  - Descrição: Tempo exato em que a luta terminou dentro do round
+  - Formato: "MM:SS"
+  - Uso: Contexto de como foi a luta
+  - Exemplo: "2:45" (2 minutos e 45 segundos do round)
+
+[Total_Fight_Time_Sec]
+  - Tipo: Inteiro
+  - Descrição: Tempo total da luta em SEGUNDOS
+  - Uso: Informação sobre duração
+  - Exemplo: 165 (2 min 45 seg do round 2)
+
+================================================================================
+2. COLUNAS DO PERFIL DO LUTADOR 1 (F1_*)
+================================================================================
+
+Todas essas colunas representam ESTATÍSTICAS HISTÓRICAS do Lutador 1,
+baseadas em sua CARREIRA ATÉ O MOMENTO DA LUTA.
+
+[F1_Height]
+  - Tipo: Float
+  - Unidade: Metros (m)
+  - Descrição: Altura do lutador 1
+  - Conversão: Pés e polegadas → Metros
+  - Exemplo: 1.88 (1m 88cm)
+  - Importância: Vantagem no alcance e defesa
+
+[F1_Weight]
+  - Tipo: Float
+  - Unidade: Quilogramas (kg)
+  - Descrição: Peso do lutador 1
+  - Conversão: Libras (lbs) → Quilogramas
+  - Exemplo: 93.5 (93,5 kg)
+  - Importância: Força, resistência física
+
+[F1_Reach]
+  - Tipo: Float
+  - Unidade: Metros (m)
+  - Descrição: Alcance de braço do lutador 1
+  - Conversão: Polegadas → Metros
+  - Exemplo: 1.98 (1m 98cm)
+  - Importância: Vantagem em manter distância
+
+[F1_Age]
+  - Tipo: Float
+  - Unidade: Anos
+  - Descrição: Idade do lutador 1 no momento da luta
+  - Cálculo: Data de hoje - Data de nascimento
+  - Exemplo: 29.5 (29 anos e meio)
+  - Importância: Experiência vs. recuperação física
+
+[F1_Stance]
+  - Tipo: String (categórica, depois convertida em dummies)
+  - Descrição: Postura de combate do lutador 1
+  - Valores possíveis: "Orthodox", "Southpaw", "Switch"
+  - Uso: Estilo de luta
+  - Exemplo: "Orthodox"
+
+[F1_SLpM]
+  - Tipo: Float
+  - Unidade: Golpes por minuto (Strikes per Minute)
+  - Descrição: Média de golpes desferidos POR MINUTO ao longo da carreira
+  - Cálculo: Total de golpes / Minutos lutados
+  - Exemplo: 4.23 (em média, 4.23 golpes a cada minuto)
+  - Importância: Agressividade no ataque
+
+[F1_SApM]
+  - Tipo: Float
+  - Unidade: Golpes por minuto (Strikes Attempted per Minute)
+  - Descrição: Média de golpes TENTADOS por minuto
+  - Cálculo: Total de tentativas / Minutos lutados
+  - Exemplo: 5.12
+  - Importância: Volume de ataque (quantas vezes tenta golpear)
+
+[F1_Str_Acc]
+  - Tipo: Float
+  - Unidade: Proporção (0 a 1, equivalente a 0-100%)
+  - Descrição: Precisão de golpes do lutador 1
+  - Cálculo: Golpes acertados / Golpes tentados
+  - Exemplo: 0.825 (82,5% de acurácia)
+  - Importância: Efetividade do ataque (qualidade vs. quantidade)
+
+[F1_Str_Def]
+  - Tipo: Float
+  - Unidade: Proporção (0 a 1, equivalente a 0-100%)
+  - Descrição: Defesa contra golpes (taxa de esquiva)
+  - Cálculo: 1 - (Golpes recebidos / Golpes do oponente tentados)
+  - Exemplo: 0.648 (64,8% de defesa)
+  - Importância: Capacidade defensiva
+
+[F1_TD_Avg]
+  - Tipo: Float
+  - Unidade: Takedowns por 15 minutos
+  - Descrição: Média de TAKEDOWNS (derrubar o oponente) por 15 minutos de luta
+  - Exemplo: 2.15 (em média, 2.15 quedas a cada 15 min)
+  - Importância: Domínio no solo / Wrestling
+
+[F1_TD_Acc]
+  - Tipo: Float
+  - Unidade: Proporção (0 a 1, equivalente a 0-100%)
+  - Descrição: Precisão de takedowns
+  - Cálculo: Takedowns bem-sucedidos / Tentativas de takedown
+  - Exemplo: 0.52 (52% de taxa de sucesso)
+  - Importância: Efetividade do wrestling
+
+[F1_TD_Def]
+  - Tipo: Float
+  - Unidade: Proporção (0 a 1, equivalente a 0-100%)
+  - Descrição: Defesa contra takedowns
+  - Cálculo: 1 - (Takedowns sofridos / Tentativas de takedown do oponente)
+  - Exemplo: 0.715 (71,5% de defesa)
+  - Importância: Capacidade de permanecer em pé
+
+[F1_Sub_Avg]
+  - Tipo: Float
+  - Unidade: Submissões por 15 minutos
+  - Descrição: Média de SUBMISSÕES (técnicas de finalização) por 15 minutos
+  - Exemplo: 0.75 (em média, 0.75 subs a cada 15 min)
+  - Importância: Domínio no jiu-jitsu / ground fighting
+
+================================================================================
+3. COLUNAS DO PERFIL DO LUTADOR 2 (F2_*)
+================================================================================
+
+Exatamente as mesmas colunas de F1_*, mas para o Lutador 2:
+
+[F2_Height, F2_Weight, F2_Reach, F2_Age, F2_Stance, F2_SLpM, F2_SApM,
+ F2_Str_Acc, F2_Str_Def, F2_TD_Avg, F2_TD_Acc, F2_TD_Def, F2_Sub_Avg]
+
+Descrita acima - apenas substituir F1_ por F2_.
+
+================================================================================
+4. COLUNAS DE ESTATÍSTICAS DETALHADAS DA LUTA (LEAKAGE - NÃO USADAS NO ML)
+================================================================================
+
+IMPORTANTE: Estas colunas NÃO são usadas no treinamento do modelo!
+Por quê? Porque REVELAM O RESULTADO DA LUTA (data leakage).
+
+Exemplos de colunas que são descartadas:
+  F1_KD, F2_KD (knockdowns recebidos)
+  F1_Sig_Landed, F1_Sig_Att, F2_Sig_Landed, F2_Sig_Att (golpes significativos)
+  F1_TD_Landed, F1_TD_Att, F2_TD_Landed, F2_TD_Att (takedowns realizados)
+  F1_Sub_Att, F2_Sub_Att (tentativas de submissão)
+  F1_Ctrl_Sec, F2_Ctrl_Sec (segundos de controle)
+  F1_Head, F1_Body, F1_Leg (golpes por zona do corpo)
+  F2_Head, F2_Body, F2_Leg
+  F1_Distance, F2_Distance (golpes à distância)
+  F1_Clinch, F2_Clinch (golpes no clinch)
+  F1_Ground, F2_Ground (golpes no chão)
+
+Porque usamos APENAS dados PRÉ-LUTA (estatísticas históricas) para fazer
+previsões justas.
+
+================================================================================
+5. COLUNAS DE FEATURES DIFERENCIAIS (O QUE O MODELO USA!)
+================================================================================
+
+Estas são NOVAS colunas criadas calculando a DIFERENÇA entre
+os lutadores. São as MAIS IMPORTANTES para o modelo!
+
+[Height_Diff]
+  - Tipo: Float
+  - Fórmula: F1_Height - F2_Height
+  - Unidade: Metros
+  - Descrição: Diferença de altura
+  - Interpretação:
+    * Positivo: Lutador 1 é mais alto
+    * Negativo: Lutador 2 é mais alto
+    * Próximo de 0: Praticamente mesma altura
+  - Exemplo: 0.05 (F1 é 5cm mais alto que F2)
+
+[Reach_Diff]
+  - Tipo: Float
+  - Fórmula: F1_Reach - F2_Reach
+  - Unidade: Metros
+  - Descrição: Diferença de alcance de braço
+  - Interpretação: Vantagem em manter distância (se positivo para F1)
+  - Exemplo: 0.10 (F1 tem 10cm de alcance a mais)
+
+[Age_Diff]
+  - Tipo: Float
+  - Fórmula: F1_Age - F2_Age
+  - Unidade: Anos
+  - Descrição: Diferença de idade
+  - Interpretação:
+    * Positivo: F1 é mais velho (mais experiência)
+    * Negativo: F2 é mais velho
+  - Exemplo: -2.5 (F1 é 2.5 anos mais jovem)
+
+[SLpM_Diff]
+  - Tipo: Float
+  - Fórmula: F1_SLpM - F2_SLpM
+  - Descrição: Diferença de golpes desferidos por minuto
+  - Interpretação: Vantagem ofensiva (agressividade)
+  - Exemplo: 0.45 (F1 desferiu em média 0.45 golpes a mais por minuto)
+
+[SApM_Diff]
+  - Tipo: Float
+  - Fórmula: F1_SApM - F2_SApM
+  - Descrição: Diferença de golpes tentados por minuto
+  - Interpretação: Volume de ataque
+  - Exemplo: 0.60
+
+[Str_Acc_Diff]
+  - Tipo: Float
+  - Fórmula: F1_Str_Acc - F2_Str_Acc
+  - Descrição: Diferença de precisão de golpes
+  - Interpretação:
+    * Positivo: F1 é mais preciso
+    * Negativo: F2 é mais preciso
+  - Exemplo: 0.08 (F1 tem 8% mais de precisão)
+
+[Str_Def_Diff]
+  - Tipo: Float
+  - Fórmula: F1_Str_Def - F2_Str_Def
+  - Descrição: Diferença de defesa contra golpes
+  - Interpretação: Vantagem defensiva
+  - Exemplo: 0.12 (F1 defende 12% melhor)
+
+[TD_Avg_Diff]
+  - Tipo: Float
+  - Fórmula: F1_TD_Avg - F2_TD_Avg
+  - Descrição: Diferença de takedowns por 15 minutos
+  - Interpretação: Vantagem no wrestling/solo
+  - Exemplo: 1.05 (F1 derruba 1.05 vezes mais por 15 min)
+
+[TD_Acc_Diff]
+  - Tipo: Float
+  - Fórmula: F1_TD_Acc - F2_TD_Acc
+  - Descrição: Diferença de taxa de sucesso de takedowns
+  - Interpretação: Efetividade do wrestling
+  - Exemplo: 0.10 (F1 tem 10% mais de taxa de sucesso)
+
+[TD_Def_Diff]
+  - Tipo: Float
+  - Fórmula: F1_TD_Def - F2_TD_Def
+  - Descrição: Diferença de defesa contra takedowns
+  - Interpretação: Quem consegue se manter em pé melhor
+  - Exemplo: -0.08 (F2 defende 8% melhor contra quedas)
+
+[Sub_Avg_Diff]
+  - Tipo: Float
+  - Fórmula: F1_Sub_Avg - F2_Sub_Avg
+  - Descrição: Diferença de submissões por 15 minutos
+  - Interpretação: Vantagem no jiu-jitsu/ground
+  - Exemplo: 0.25 (F1 faz em média 0.25 subs a mais por 15 min)
+
+================================================================================
+6. COLUNA DE VARIÁVEL CATEGÓRICA (ONE-HOT ENCODED)
+================================================================================
+
+[F1_Stance_*] e [F2_Stance_*]
+  - Tipo: Inteiro (0 ou 1) - Dummy variable
+  - Valores originais: "Orthodox", "Southpaw", "Switch"
+  - Descrição: Após one-hot encoding, cria colunas binárias:
+    * F1_Stance_Southpaw (1 se southpaw, 0 se não)
+    * F1_Stance_Switch (1 se switch, 0 se não)
+    * (Orthodox é removido por padrão para evitar colinearidade)
+  - Uso: O modelo precisa de números, então estilo é convertido em 0/1
+
+[Weight_Class_*]
+  - Tipo: Inteiro (0 ou 1) - Dummy variable
+  - Valores originais: "Light Heavyweight", "Middleweight", "Lightweight", etc.
+  - Descrição: Uma coluna 0/1 para cada categoria de peso
+  - Exemplo: Weight_Class_Middleweight = 1, outros = 0
+  - Uso: Informar ao modelo qual categoria de peso é a luta
+
+================================================================================
+7. VARIÁVEL ALVO (O QUE O MODELO TENTA PREVER!)
+================================================================================
+
+[Target_F1_Win]
+  - Tipo: Inteiro (0 ou 1)
+  - Descrição: Resultado da luta
+  - Valores:
+    * 1 = Fighter 1 VENCEU a luta
+    * 0 = Fighter 2 VENCEU a luta
+  - Cálculo: (Winner == Fighter_1).astype(int)
+  - Uso: Este é o ALVO do modelo de ML - o que queremos prever!
+  - Exemplo: 1 (significa que Fighter 1 venceu essa luta)
+
+================================================================================
+RESUMO ESTATÍSTICO
+================================================================================
+
+Linhas (Lutas): ~4.500+
+Colunas Totais: ~60+ (incluindo dummies de Stance e Weight_Class)
+Colunas Usadas no Modelo: ~52 (excluindo leakage columns)
+Features Diferenciais: 11 (Height_Diff, Reach_Diff, Age_Diff, etc.)
+Taxa de Dados Faltantes: Já tratados (imputação com mediana/moda)
+
+================================================================================
+FLUXO DE DADOS
+================================================================================
+
+1. Dados brutos (fighters.csv + fights.csv)
+2. Limpeza (conversão de unidades, tratamento de NaN, remoção de outliers)
+3. Merge (combinar perfil do lutador com dados da luta)
+4. Feature Engineering (criar diferenciais)
+5. One-Hot Encoding (converter categóricas em numéricas)
+6. Train/Test Split (80% treino, 20% teste)
+7. Modelo treinado (Random Forest ou XGBoost)
+8. Previsões (probabilidade de vitória de F1)
+
+================================================================================
+DICAS PARA ANÁLISE
+================================================================================
+
+1. Colunas mais importantes: Age_Diff, Reach_Diff, Height_Diff, TD_Acc_Diff
+2. Correlação forte com vitória: Veja o gráfico de heatmap no notebook
+3. Outliers: Lutadores com idade > 44 foram removidos
+4. Balanceamento: Verificar proporção de F1_Win (1) vs F2_Win (0)
+5. Missing Values: Já foram imputados durante limpeza
+
+================================================================================
+Fim do Dicionário
+================================================================================
